@@ -5,17 +5,20 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Theos + iOS SDK
+      - name: Install dependencies
         run: |
-          brew install ldid dpkg make || true
+          sudo apt-get update
+          sudo apt-get install -y clang make ldid dpkg-dev libplist-dev libssl-dev git perl
+      - name: Setup Theos
+        run: |
           export THEOS=$HOME/theos
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
           git clone --depth 1 https://github.com/theos/sdks.git "$THEOS/sdks"
-          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
-          echo "$THEOS/bin" >> "$GITHUB_PATH"
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+          echo "$THEOS/bin" >> $GITHUB_PATH
       - name: Build dylib
         run: |
           make clean || true
